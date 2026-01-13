@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Generate Icons</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    canvas { border: 1px solid #ccc; margin: 5px; }
+    .icon-row { margin: 20px 0; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    a { display: inline-block; margin: 5px; padding: 8px 12px; background: #4a90d9; color: white; text-decoration: none; border-radius: 4px; }
+    .instructions { background: #f5f5f5; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Time is Money - Icon Generator</h1>
+
+  <div class="instructions">
+    <p><strong>Instructions:</strong></p>
+    <ol>
+      <li>Click "Generate Icons" button below</li>
+      <li>Right-click each icon and "Save image as..."</li>
+      <li>Save to the <code>extension/icons/</code> folder with the correct filename</li>
+    </ol>
+  </div>
+
+  <button onclick="generateIcons()">Generate Icons</button>
+
+  <div class="icon-row">
+    <h3>Active Icons (colored)</h3>
+    <div id="active-icons"></div>
+  </div>
+
+  <div class="icon-row">
+    <h3>Inactive Icon (greyed)</h3>
+    <div id="inactive-icons"></div>
+  </div>
+
+  <script>
+    function generateIcons() {
+      const sizes = [16, 48, 128];
+      const activeContainer = document.getElementById('active-icons');
+      const inactiveContainer = document.getElementById('inactive-icons');
+
+      activeContainer.innerHTML = '';
+      inactiveContainer.innerHTML = '';
+
+      sizes.forEach(size => {
+        // Active icon (colored)
+        const activeCanvas = createIcon(size, false);
+        activeContainer.appendChild(createIconDisplay(activeCanvas, `icon${size}.png`, size));
+
+        // Inactive icon (greyed) - only for 16px
+        if (size === 16) {
+          const inactiveCanvas = createIcon(size, true);
+          inactiveContainer.appendChild(createIconDisplay(inactiveCanvas, `icon${size}-inactive.png`, size));
+        }
+      });
+    }
+
+    function createIcon(size, inactive) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Background circle
+      const centerX = size / 2;
+      const centerY = size / 2;
+      const radius = size / 2 - 1;
+
+      // Gradient background
+      const gradient = ctx.createRadialGradient(
+        centerX, centerY * 0.8, 0,
+        centerX, centerY, radius
+      );
+
+      if (inactive) {
+        gradient.addColorStop(0, '#888888');
+        gradient.addColorStop(1, '#555555');
+      } else {
+        gradient.addColorStop(0, '#5ba0e9');
+        gradient.addColorStop(1, '#3a7bc8');
+      }
+
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clock face
+      ctx.fillStyle = inactive ? '#cccccc' : '#ffffff';
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius * 0.75, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clock hands
+      ctx.strokeStyle = inactive ? '#666666' : '#2d5a87';
+      ctx.lineCap = 'round';
+
+      // Hour hand
+      ctx.lineWidth = Math.max(1, size / 12);
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      const hourLength = radius * 0.4;
+      const hourAngle = -Math.PI / 6; // ~10:10 position
+      ctx.lineTo(
+        centerX + Math.cos(hourAngle) * hourLength,
+        centerY + Math.sin(hourAngle) * hourLength
+      );
+      ctx.stroke();
+
+      // Minute hand
+      ctx.lineWidth = Math.max(0.5, size / 16);
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      const minLength = radius * 0.55;
+      const minAngle = Math.PI / 6; // ~10:10 position
+      ctx.lineTo(
+        centerX + Math.cos(minAngle) * minLength,
+        centerY + Math.sin(minAngle) * minLength
+      );
+      ctx.stroke();
+
+      // Center dot
+      ctx.fillStyle = inactive ? '#666666' : '#2d5a87';
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, size / 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      return canvas;
+    }
+
+    function createIconDisplay(canvas, filename, size) {
+      const div = document.createElement('div');
+      div.style.display = 'inline-block';
+      div.style.textAlign = 'center';
+      div.style.margin = '10px';
+
+      // Scale up for display
+      const displayCanvas = document.createElement('canvas');
+      const scale = size < 48 ? 4 : (size < 128 ? 2 : 1);
+      displayCanvas.width = size * scale;
+      displayCanvas.height = size * scale;
+      displayCanvas.style.imageRendering = 'pixelated';
+      const ctx = displayCanvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(canvas, 0, 0, size * scale, size * scale);
+
+      div.appendChild(displayCanvas);
+      div.appendChild(document.createElement('br'));
+
+      // Download link
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = filename;
+      link.textContent = filename;
+      div.appendChild(link);
+
+      return div;
+    }
+
+    // Auto-generate on load
+    window.onload = generateIcons;
+  </script>
+</body>
+</html>

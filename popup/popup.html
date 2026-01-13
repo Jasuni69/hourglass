@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time is Money</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup">
+    <!-- Header -->
+    <header class="header">
+      <h1>Time is Money</h1>
+      <label class="master-toggle">
+        <input type="checkbox" id="extensionEnabled">
+        <span class="toggle-slider"></span>
+      </label>
+    </header>
+
+    <!-- Current Site Section -->
+    <section class="section site-section">
+      <div class="site-info">
+        <span class="site-domain" id="currentDomain">example.com</span>
+        <span class="site-status" id="siteStatus">Inactive</span>
+      </div>
+      <label class="site-toggle">
+        <span>Active on this site</span>
+        <input type="checkbox" id="siteEnabled">
+        <span class="toggle-slider"></span>
+      </label>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="settings">Settings</button>
+      <button class="tab" data-tab="sites">Sites</button>
+    </nav>
+
+    <!-- Settings Tab -->
+    <section class="tab-content active" id="settings-tab">
+      <div class="form-group">
+        <label for="income">Income</label>
+        <div class="income-input">
+          <input type="number" id="income" placeholder="0" min="0" step="0.01">
+          <select id="incomeType">
+            <option value="monthly">/ month</option>
+            <option value="hourly">/ hour</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="currency">Currency</label>
+        <select id="currency">
+          <option value="USD">$ USD</option>
+          <option value="EUR">&euro; EUR</option>
+          <option value="GBP">&pound; GBP</option>
+          <option value="SEK">kr SEK</option>
+          <option value="NOK">kr NOK</option>
+          <option value="DKK">kr DKK</option>
+          <option value="CHF">CHF</option>
+          <option value="CAD">$ CAD</option>
+          <option value="AUD">$ AUD</option>
+          <option value="JPY">&yen; JPY</option>
+          <option value="CNY">&yen; CNY</option>
+          <option value="PLN">zł PLN</option>
+          <option value="INR">&x20B9; INR</option>
+          <option value="BRL">R$ BRL</option>
+          <option value="MXN">$ MXN</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="hoursPerWeek">Hours worked per week</label>
+        <input type="number" id="hoursPerWeek" placeholder="40" min="1" max="168" step="1">
+      </div>
+
+      <details class="advanced">
+        <summary>Advanced options</summary>
+        <div class="form-group">
+          <label for="commuteHours">Commute hours per week</label>
+          <input type="number" id="commuteHours" placeholder="0" min="0" max="50" step="0.5">
+        </div>
+        <div class="form-group">
+          <label for="taxRate">Tax rate (%)</label>
+          <input type="number" id="taxRate" placeholder="0" min="0" max="100" step="0.1">
+        </div>
+      </details>
+
+      <div class="hourly-rate-display">
+        <span>Your true hourly rate:</span>
+        <strong id="hourlyRateDisplay">$0.00/hour</strong>
+      </div>
+
+      <button class="save-btn" id="saveSettings">Save Settings</button>
+    </section>
+
+    <!-- Sites Tab -->
+    <section class="tab-content" id="sites-tab">
+      <label class="checkbox-row">
+        <input type="checkbox" id="autoDetectShopping" checked>
+        <span>Auto-enable on shopping sites</span>
+      </label>
+
+      <div class="domain-list-section">
+        <h3>Manually enabled</h3>
+        <ul class="domain-list" id="enabledDomainsList">
+          <li class="empty">No sites manually enabled</li>
+        </ul>
+      </div>
+
+      <div class="domain-list-section">
+        <h3>Manually disabled</h3>
+        <ul class="domain-list" id="disabledDomainsList">
+          <li class="empty">No sites manually disabled</li>
+        </ul>
+      </div>
+
+      <button class="clear-btn" id="clearAllDomains">Clear all preferences</button>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
